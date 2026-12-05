@@ -1,0 +1,938 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Single-Point vs NPCL Multipoint Benefit Calculator</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Custom sleek touch-friendly slider styling */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 8px;
+            border-radius: 999px;
+            background: #e2e8f0;
+            outline: none;
+            touch-action: pan-y;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0f172a;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+            transition: transform 0.15s ease, background-color 0.15s ease;
+        }
+        input[type="range"]::-webkit-slider-thumb:hover,
+        input[type="range"]::-webkit-slider-thumb:active {
+            transform: scale(1.15);
+            background: #059669;
+        }
+        input[type="range"]::-moz-range-thumb {
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: #0f172a;
+            cursor: pointer;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.28);
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 font-sans antialiased selection:bg-emerald-100 selection:text-emerald-900 pb-20 lg:pb-8">
+
+    <!-- Top Header -->
+    <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-2.5 sm:py-3.5 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-400 shrink-0">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                    </svg>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-sm sm:text-lg font-bold tracking-tight text-white truncate">Single-Point vs NPCL Multipoint</h1>
+                    <p class="text-[11px] sm:text-xs text-slate-400 truncate">Cluster Conversion Benefit & CAP Calculator</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+                <button id="toggleRatesBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center gap-1.5">
+                    <svg id="ratesBtnIcon" xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-slate-400 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                    </svg>
+                    <span id="ratesBtnDesktopText" class="hidden sm:inline">Edit Tariff Rates</span>
+                    <span id="ratesBtnMobileText" class="sm:hidden">Rates</span>
+                </button>
+                <button id="shareLinkBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5" title="Copy a resident link with locked tariff rates">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                    </svg>
+                    <span class="hidden sm:inline">Share Locked Link</span>
+                    <span class="sm:hidden">Share</span>
+                </button>
+                <button id="copySummaryBtn" type="button" class="px-2.5 sm:px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition flex items-center gap-1.5">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                    </svg>
+                    <span id="copyBtnText">Copy</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Collapsible Tariff Configuration Drawer -->
+    <div id="ratesDrawer" class="hidden bg-white border-b border-slate-200 shadow-sm">
+        <div class="max-w-6xl mx-auto px-3.5 sm:px-6 py-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h2 id="ratesDrawerTitle" class="text-sm font-bold text-slate-900">Tariff & Regulatory Parameter Settings</h2>
+                        <span id="ratesLockedBadge" class="hidden inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300 uppercase tracking-wide">
+                            Locked by Admin
+                        </span>
+                    </div>
+                    <p id="ratesDrawerSubtitle" class="text-xs text-slate-500">Defaults match the NPCL Multipoint vs Society Single-Point schedule.</p>
+                </div>
+                <button id="resetRatesBtn" type="button" class="text-xs font-semibold text-rose-600 hover:text-rose-700 bg-rose-50 hover:bg-rose-100 px-3 py-1.5 rounded-lg transition">
+                    Restore Default Rates
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+                <!-- NPCL Multipoint Rates -->
+                <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2.5">
+                    <div class="font-bold text-emerald-900 uppercase tracking-wider text-[11px]">NPCL Multipoint Tariff</div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-slate-600 mb-1">Load (₹/kW)</label>
+                            <input id="rateMpLoad" type="number" step="0.01" value="110" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">0–150 u (₹)</label>
+                            <input id="rateMpSlab1" type="number" step="0.01" value="5.5" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">151–300 u (₹)</label>
+                            <input id="rateMpSlab2" type="number" step="0.01" value="6" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">300+ u (₹)</label>
+                            <input id="rateMpSlab3" type="number" step="0.01" value="6.5" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Discounts & Duties -->
+                <div class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2.5">
+                    <div class="font-bold text-slate-800 uppercase tracking-wider text-[11px]">NPCL Adjustments (on A + B)</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-slate-600 mb-1">Rebate (-%)</label>
+                            <input id="rateRebatePct" type="number" step="0.1" value="2" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">Duty (+%)</label>
+                            <input id="rateDutyPct" type="number" step="0.1" value="5" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">Reg. Disc (-%)</label>
+                            <input id="rateRegDiscPct" type="number" step="0.1" value="10" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Applied on Total Base Charges (A + B) per NPCL billing formula.</p>
+                </div>
+
+                <!-- Single Point & CAP Rates -->
+                <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-3 space-y-2.5">
+                    <div class="font-bold text-sky-900 uppercase tracking-wider text-[11px]">Single-Point & CAP Charges</div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <div>
+                            <label class="block text-slate-600 mb-1">SP Load (₹)</label>
+                            <input id="rateSpLoad" type="number" step="0.01" value="90" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">SP Unit (₹)</label>
+                            <input id="rateSpUnit" type="number" step="0.01" value="6.78" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">CAP (₹/sqft)</label>
+                            <input id="rateCapSqft" type="number" step="0.01" value="0.30" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                    </div>
+                    <p class="text-[11px] text-slate-500">CAP = Common Area Power distributed per sq.ft.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Container -->
+    <main class="max-w-6xl mx-auto px-3 sm:px-6 py-3 sm:py-5 space-y-4">
+
+        <!-- Compact Main Workspace: Inputs + Live Net Benefit on Left, Itemized Breakdown on Right -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+            <!-- Left Column: Inputs + Live Net Benefit Card (5 cols) -->
+            <div id="inputsPanel" class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4 space-y-3.5">
+                <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+                    <h2 class="text-sm font-bold text-slate-900">Apartment Inputs</h2>
+                    <button id="resetInputsBtn" type="button" class="text-xs font-semibold text-slate-500 hover:text-slate-800 px-2.5 py-1 rounded-lg hover:bg-slate-100 transition">Reset</button>
+                </div>
+
+                <!-- Flat Size Input -->
+                <div class="space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="flatSizeInput" class="text-xs font-semibold text-slate-700">Flat Size (Sq.ft.)</label>
+                        <div class="relative w-28">
+                            <input id="flatSizeInput" type="number" inputmode="numeric" min="300" max="6000" step="1" value="935" class="w-full pr-11 pl-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">sq.ft</span>
+                        </div>
+                    </div>
+                    <input id="flatSizeSlider" type="range" min="500" max="3000" step="1" value="935" class="w-full">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 pt-0.5">
+                        <button type="button" data-size="935" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center">2BHK (935 Sqft)</button>
+                        <button type="button" data-size="1195" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">2BHK (1195 Sqft)</button>
+                        <button type="button" data-size="1202" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">2 BHK (1202 Sqft)</button>
+                        <button type="button" data-size="1499" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">3 BHK (1499 Sqft)</button>
+                        <button type="button" data-size="1402" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">3 BHK (1402 Sqft)</button>
+                        <button type="button" data-size="1579" class="size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">3 BHK(1579 Sqft)</button>
+                    </div>
+                </div>
+
+                <!-- Electricity Load Input -->
+                <div class="space-y-2 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="loadInput" class="text-xs font-semibold text-slate-700">Sanctioned Load (kW)</label>
+                        <div class="relative w-28">
+                            <input id="loadInput" type="number" inputmode="numeric" min="1" max="25" step="1" value="3" class="w-full pr-9 pl-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">kW</span>
+                        </div>
+                    </div>
+                    <input id="loadSlider" type="range" min="1" max="15" step="1" value="3" class="w-full">
+                    <div class="grid grid-cols-5 gap-1.5 pt-0.5">
+                        <button type="button" data-load="2" class="load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">2 kW</button>
+                        <button type="button" data-load="3" class="load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center">3 kW</button>
+                        <button type="button" data-load="4" class="load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">4 kW</button>
+                        <button type="button" data-load="5" class="load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">5 kW</button>
+                        <button type="button" data-load="7" class="load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center">7 kW</button>
+                    </div>
+                </div>
+
+                <!-- Monthly Units Consumed Input -->
+                <div class="space-y-2 pt-3 border-t border-slate-100">
+                    <div class="flex items-center justify-between gap-2">
+                        <label for="unitsInput" class="text-xs font-semibold text-slate-700">Monthly Units Consumed</label>
+                        <div class="relative w-28">
+                            <input id="unitsInput" type="number" inputmode="numeric" min="0" max="5000" step="5" value="300" class="w-full pr-11 pl-2.5 py-1.5 text-right text-sm font-bold text-slate-900 bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                            <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] font-medium text-slate-400">kWh</span>
+                        </div>
+                    </div>
+                    <input id="unitsSlider" type="range" min="0" max="1200" step="5" value="300" class="w-full">
+                    <div class="flex justify-between text-[11px] text-slate-400 font-medium pt-0.5">
+                        <span>0 kWh</span>
+                        <span>300</span>
+                        <span>600</span>
+                        <span>900</span>
+                        <span>1,200 kWh</span>
+                    </div>
+                </div>
+
+                <!-- Live Net Benefit Hero Banner (Directly below consumption scroll bar) -->
+                <div id="verdictCard" class="rounded-xl p-3 sm:p-3.5 border transition-colors bg-emerald-50/90 border-emerald-200 space-y-2.5">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="flex flex-wrap items-center gap-1.5 mb-1">
+                                <span id="verdictBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wide">
+                                    NET MONTHLY SAVINGS
+                                </span>
+                                <span class="text-[11px] text-slate-500">
+                                    Break-even: <strong id="breakevenUnitsDisplay" class="text-slate-800">210 u</strong>
+                                </span>
+                            </div>
+                            <div id="monthlyNetValue" class="text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-800">+₹112.35<span class="text-xs font-medium text-emerald-700/80"> / mo</span></div>
+                        </div>
+                    </div>
+
+                    <p id="verdictSubtext" class="text-xs text-slate-600 leading-snug">
+                        Meter gain <strong id="grossSavingsInline">₹392.85</strong> minus <strong id="capInline">₹280.50</strong> CAP (<span id="capRateLabel">₹0.30/sq.ft.</span>).
+                    </p>
+
+                    <!-- Compact 3-Column Bill Comparison Strip -->
+                    <div class="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200/70 text-[11px]">
+                        <div class="bg-white/85 rounded-lg px-2 py-1.5 border border-slate-200/60">
+                            <div class="text-slate-500 truncate">Single-Pt (B)</div>
+                            <div id="snapSingleTotal" class="font-bold text-slate-900 text-xs sm:text-sm">₹2,304.00</div>
+                        </div>
+                        <div class="bg-white/85 rounded-lg px-2 py-1.5 border border-slate-200/60">
+                            <div class="text-emerald-700 truncate">NPCL (A)</div>
+                            <div id="snapMpMeterTotal" class="font-bold text-emerald-700 text-xs sm:text-sm">₹1,911.15</div>
+                        </div>
+                        <div class="bg-white/85 rounded-lg px-2 py-1.5 border border-slate-200/60">
+                            <div class="text-amber-700 truncate">NPCL + CAP</div>
+                            <div id="snapMpWithCapTotal" class="font-bold text-slate-900 text-xs sm:text-sm">₹2,191.65</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Column: Detailed Line-by-Line Bill Breakdown (7 cols) -->
+            <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div class="px-3.5 sm:px-5 py-3 border-b border-slate-200 flex flex-wrap items-center justify-between gap-2 bg-slate-50/70">
+                    <div>
+                        <h2 class="text-sm font-bold text-slate-900">Monthly Bill Comparison</h2>
+                        <p class="text-[11px] text-slate-500">Exact item-by-item calculation as per tariff schedule</p>
+                    </div>
+                    <span id="configPill" class="px-2.5 py-1 rounded-full bg-slate-900 text-white text-[11px] font-semibold">
+                        935 sq.ft • 3 kW • 300 Units
+                    </span>
+                </div>
+
+                <div>
+                    <table class="w-full text-xs text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-100/80 text-slate-600 text-[11px] uppercase tracking-wider border-b border-slate-200">
+                                <th class="hidden sm:table-cell py-2 px-4 font-bold w-40">Connection</th>
+                                <th class="py-2 px-3 sm:px-4 font-bold">Charge Component</th>
+                                <th class="py-2 px-2 sm:px-3 font-bold text-right">Rate / Rule</th>
+                                <th class="py-2 px-3 sm:px-4 font-bold text-right">Amount (₹)</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            <!-- Mobile Section Header: NPCL -->
+                            <tr class="sm:hidden bg-emerald-100/70 border-y border-emerald-200">
+                                <td colspan="3" class="py-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-emerald-900">
+                                    1. NPCL New Multipoint Connection
+                                </td>
+                            </tr>
+
+                            <!-- NPCL Multipoint Group -->
+                            <tr class="bg-emerald-50/40">
+                                <td rowspan="9" class="hidden sm:table-cell py-2.5 px-4 align-top font-bold text-emerald-900 bg-emerald-100/60 border-r border-emerald-200/70">
+                                    <div class="sticky top-20">
+                                        <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] uppercase tracking-wider mb-1">New</span>
+                                        <div class="text-xs leading-snug">NPCL Multipoint Connection</div>
+                                    </div>
+                                </td>
+                                <td class="py-2 px-3 sm:px-4 font-medium text-slate-800">A. Load Charge</td>
+                                <td id="tblMpLoadRule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">3 × ₹110</td>
+                                <td id="tblMpLoadAmt" class="py-2 px-3 sm:px-4 text-right font-semibold text-slate-900">₹330.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-slate-700">B1. Slab 1 (0–150 Units)</td>
+                                <td id="tblMpSlab1Rule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">150 × ₹5.50</td>
+                                <td id="tblMpSlab1Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹825.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-slate-700">B2. Slab 2 (151–300 Units)</td>
+                                <td id="tblMpSlab2Rule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">150 × ₹6.00</td>
+                                <td id="tblMpSlab2Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹900.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-slate-700">B3. Slab 3 (300+ Units)</td>
+                                <td id="tblMpSlab3Rule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">0 × ₹6.50</td>
+                                <td id="tblMpSlab3Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹0.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/50 font-semibold">
+                                <td class="py-2 px-3 sm:px-4 text-slate-800">B. Total Unit Charges (Slabs)</td>
+                                <td class="py-2 px-2 sm:px-3 text-right text-slate-400 text-[11px]">Sum B1..B3</td>
+                                <td id="tblMpUnitSubtotal" class="py-2 px-3 sm:px-4 text-right text-slate-900">₹1,725.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/50 font-semibold">
+                                <td class="py-2 px-3 sm:px-4 text-slate-800">Base Total (A + B)</td>
+                                <td class="py-2 px-2 sm:px-3 text-right text-slate-400 text-[11px]">Load + Units</td>
+                                <td id="tblMpBaseTotal" class="py-2 px-3 sm:px-4 text-right text-slate-900">₹2,055.00</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-emerald-700">Rebate (Reduced)</td>
+                                <td id="tblMpRebateRule" class="py-2 px-2 sm:px-3 text-right text-emerald-600 font-mono text-[11px]">-2% on (A+B)</td>
+                                <td id="tblMpRebateAmt" class="py-2 px-3 sm:px-4 text-right font-medium text-emerald-700">-₹41.10</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-rose-700">Govt. Electricity Duty (Added)</td>
+                                <td id="tblMpDutyRule" class="py-2 px-2 sm:px-3 text-right text-rose-600 font-mono text-[11px]">+5% on (A+B)</td>
+                                <td id="tblMpDutyAmt" class="py-2 px-3 sm:px-4 text-right font-medium text-rose-700">+₹102.75</td>
+                            </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-emerald-700">Regulatory Discount (Reduced)</td>
+                                <td id="tblMpRegRule" class="py-2 px-2 sm:px-3 text-right text-emerald-600 font-mono text-[11px]">-10% on (A+B)</td>
+                                <td id="tblMpRegAmt" class="py-2 px-3 sm:px-4 text-right font-medium text-emerald-700">-₹205.50</td>
+                            </tr>
+                            <tr class="bg-emerald-100/80 border-t-2 border-emerald-300 font-bold text-emerald-950">
+                                <td colspan="2" class="hidden sm:table-cell py-2.5 px-4">Total Cost (Individual NPCL Multipoint Meter) — [A]</td>
+                                <td class="sm:hidden py-2.5 px-3">Total NPCL Multipoint — [A]</td>
+                                <td class="py-2.5 px-2 sm:px-3 text-right text-emerald-800 text-[11px]">Net Meter Bill</td>
+                                <td id="tblMpTotal" class="py-2.5 px-3 sm:px-4 text-right text-sm">₹1,911.15</td>
+                            </tr>
+
+                            <!-- Mobile Section Header: Single-Point -->
+                            <tr class="sm:hidden bg-sky-100/70 border-y border-sky-200">
+                                <td colspan="3" class="py-1.5 px-3 text-[11px] font-bold uppercase tracking-wider text-sky-900">
+                                    2. Existing Society Single-Point
+                                </td>
+                            </tr>
+
+                            <!-- Single-Point Society Group -->
+                            <tr class="bg-sky-50/30 border-t-2 border-slate-200">
+                                <td rowspan="2" class="hidden sm:table-cell py-2.5 px-4 align-top font-bold text-sky-900 bg-sky-100/60 border-r border-sky-200/70">
+                                    <span class="inline-block px-2 py-0.5 rounded bg-sky-600 text-white text-[10px] uppercase tracking-wider mb-1">Existing</span>
+                                    <div class="text-xs leading-snug">Society Single-Point</div>
+                                </td>
+                                <td class="py-2 px-3 sm:px-4 font-medium text-slate-800">Load Charge</td>
+                                <td id="tblSpLoadRule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">3 × ₹90</td>
+                                <td id="tblSpLoadAmt" class="py-2 px-3 sm:px-4 text-right font-semibold text-slate-900">₹270.00</td>
+                            </tr>
+                            <tr class="bg-sky-50/30">
+                                <td class="py-2 px-3 sm:px-4 font-medium text-slate-800">Unit Consumption Charge</td>
+                                <td id="tblSpUnitRule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">300 × ₹6.78</td>
+                                <td id="tblSpUnitAmt" class="py-2 px-3 sm:px-4 text-right font-semibold text-slate-900">₹2,034.00</td>
+                            </tr>
+                            <tr class="bg-sky-100/80 border-t-2 border-sky-300 font-bold text-sky-950">
+                                <td colspan="2" class="hidden sm:table-cell py-2.5 px-4">Total Cost (Society Single-Point Connection) — [B]</td>
+                                <td class="sm:hidden py-2.5 px-3">Total Single-Point — [B]</td>
+                                <td class="py-2.5 px-2 sm:px-3 text-right text-sky-800 text-[11px]">Current Bill</td>
+                                <td id="tblSpTotal" class="py-2.5 px-3 sm:px-4 text-right text-sm">₹2,304.00</td>
+                            </tr>
+
+                            <!-- Final Comparison & CAP Settlement -->
+                            <tr class="bg-amber-50/90 border-t-2 border-amber-300 font-semibold text-amber-950">
+                                <td colspan="2" class="hidden sm:table-cell py-2.5 px-4">Monthly Benefit on New Meter (Before CAP)</td>
+                                <td class="sm:hidden py-2.5 px-3">Meter Gain (Before CAP)</td>
+                                <td class="py-2.5 px-2 sm:px-3 text-right font-mono text-[11px] text-amber-800">[B] minus [A]</td>
+                                <td id="tblGrossBenefit" class="py-2.5 px-3 sm:px-4 text-right font-bold">₹392.85</td>
+                            </tr>
+                            <tr class="bg-white">
+                                <td colspan="2" class="hidden sm:table-cell py-2.5 px-4 text-slate-700">Common Area Power (CAP) Added to Each Flat</td>
+                                <td class="sm:hidden py-2.5 px-3 text-slate-700">Common Area Power (CAP)</td>
+                                <td id="tblCapRule" class="py-2.5 px-2 sm:px-3 text-right font-mono text-[11px] text-slate-500">935 × ₹0.30</td>
+                                <td id="tblCapAmt" class="py-2.5 px-3 sm:px-4 text-right font-semibold text-rose-700">-₹280.50</td>
+                            </tr>
+                            <tr id="tblFinalRow" class="bg-emerald-600 text-white font-bold">
+                                <td colspan="2" class="hidden sm:table-cell py-3 px-4 text-sm">Final Effective Benefit per Month (Net)</td>
+                                <td class="sm:hidden py-3 px-3 text-xs">Final Net Benefit / Mo</td>
+                                <td class="py-3 px-2 sm:px-3 text-right text-white/80 text-[11px]">[B − A] − CAP</td>
+                                <td id="tblFinalBenefit" class="py-3 px-3 sm:px-4 text-right text-base">+₹112.35</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Sticky Bottom Mobile Summary Bar (Visible only on small viewports) -->
+    <div id="mobileStickyBar" class="lg:hidden fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3.5 py-2.5 shadow-lg">
+        <div class="max-w-6xl mx-auto flex items-center justify-between gap-3">
+            <div class="min-w-0">
+                <div id="mobileStickyLabel" class="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Net Monthly Savings</div>
+                <div id="mobileStickyValue" class="text-base font-extrabold text-white truncate">+₹112.35 / mo</div>
+            </div>
+            <button id="scrollToInputsBtn" type="button" class="shrink-0 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold border border-slate-700 transition">
+                Adjust Inputs ↑
+            </button>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-16 lg:bottom-5 right-4 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-3 rounded-xl shadow-lg border border-slate-700 flex items-center gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="toastMsg">Summary copied to clipboard!</span>
+    </div>
+
+    <script>
+        // Default tariff constants matching the NPCL & Society schedule
+        const DEFAULT_RATES = {
+            mpLoadPerKw: 110,
+            mpSlab1Rate: 5.5,
+            mpSlab2Rate: 6.0,
+            mpSlab3Rate: 6.5,
+            rebatePct: 2,
+            dutyPct: 5,
+            regDiscPct: 10,
+            spLoadPerKw: 90,
+            spUnitRate: 6.78,
+            capPerSqft: 0.30
+        };
+
+        // Format number as Indian Rupees
+        function formatINR(num, showPlus = false) {
+            const absVal = Math.abs(num).toLocaleString('en-IN', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            });
+            if (num < -0.004) return `-₹${absVal}`;
+            if (showPlus && num > 0.004) return `+₹${absVal}`;
+            return `₹${absVal}`;
+        }
+
+        // Read current tariff parameters from drawer inputs
+        function getRates() {
+            return {
+                mpLoadPerKw: parseFloat(document.getElementById('rateMpLoad').value) || 0,
+                mpSlab1Rate: parseFloat(document.getElementById('rateMpSlab1').value) || 0,
+                mpSlab2Rate: parseFloat(document.getElementById('rateMpSlab2').value) || 0,
+                mpSlab3Rate: parseFloat(document.getElementById('rateMpSlab3').value) || 0,
+                rebatePct: parseFloat(document.getElementById('rateRebatePct').value) || 0,
+                dutyPct: parseFloat(document.getElementById('rateDutyPct').value) || 0,
+                regDiscPct: parseFloat(document.getElementById('rateRegDiscPct').value) || 0,
+                spLoadPerKw: parseFloat(document.getElementById('rateSpLoad').value) || 0,
+                spUnitRate: parseFloat(document.getElementById('rateSpUnit').value) || 0,
+                capPerSqft: parseFloat(document.getElementById('rateCapSqft').value) || 0
+            };
+        }
+
+        // Core Calculation Engine replicating the exact spreadsheet formulas
+        function calculateScenario(flatSize, load, units, rates) {
+            // 1. NPCL Multipoint Calculation
+            const mpLoadCharge = load * rates.mpLoadPerKw;
+
+            const slab1Units = Math.min(units, 150);
+            const slab2Units = Math.max(0, Math.min(units - 150, 150));
+            const slab3Units = Math.max(0, units - 300);
+
+            const slab1Cost = slab1Units * rates.mpSlab1Rate;
+            const slab2Cost = slab2Units * rates.mpSlab2Rate;
+            const slab3Cost = slab3Units * rates.mpSlab3Rate;
+
+            const mpUnitTotal = slab1Cost + slab2Cost + slab3Cost;
+            const mpBaseTotal = mpLoadCharge + mpUnitTotal; // Total of A + B
+
+            const rebateAmount = mpBaseTotal * (rates.rebatePct / 100);
+            const dutyAmount = mpBaseTotal * (rates.dutyPct / 100);
+            const regDiscAmount = mpBaseTotal * (rates.regDiscPct / 100);
+
+            // Total cost (Individual MP new connection) - A
+            const mpTotalCost = mpBaseTotal - rebateAmount + dutyAmount - regDiscAmount;
+
+            // 2. Existing Society Single-Point Calculation
+            const spLoadCharge = load * rates.spLoadPerKw;
+            const spUnitCost = units * rates.spUnitRate;
+            // Total cost (Society Single connection) - B
+            const spTotalCost = spLoadCharge + spUnitCost;
+
+            // 3. Benefit & Common Area Power (CAP)
+            const grossBenefit = spTotalCost - mpTotalCost; // B minus A
+            const capCharge = flatSize * rates.capPerSqft;
+            const netEffectiveBenefit = grossBenefit - capCharge;
+
+            return {
+                mpLoadCharge,
+                slab1Units,
+                slab2Units,
+                slab3Units,
+                slab1Cost,
+                slab2Cost,
+                slab3Cost,
+                mpUnitTotal,
+                mpBaseTotal,
+                rebateAmount,
+                dutyAmount,
+                regDiscAmount,
+                mpTotalCost,
+                spLoadCharge,
+                spUnitCost,
+                spTotalCost,
+                grossBenefit,
+                capCharge,
+                netEffectiveBenefit
+            };
+        }
+
+        // Find exact monthly break-even units where Net Effective Benefit >= 0
+        function findBreakevenUnits(flatSize, load, rates) {
+            if (calculateScenario(flatSize, load, 0, rates).netEffectiveBenefit >= 0) {
+                return 0;
+            }
+            for (let u = 1; u <= 5000; u++) {
+                if (calculateScenario(flatSize, load, u, rates).netEffectiveBenefit >= 0) {
+                    return u;
+                }
+            }
+            return null;
+        }
+
+        // Highlight active preset buttons
+        function updatePresetStyles(flatSize, load) {
+            document.querySelectorAll('.size-preset').forEach(btn => {
+                const isMatch = Number(btn.dataset.size) === flatSize;
+                btn.className = isMatch
+                    ? 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center'
+                    : 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+            });
+
+            document.querySelectorAll('.load-preset').forEach(btn => {
+                const isMatch = Number(btn.dataset.load) === load;
+                btn.className = isMatch
+                    ? 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center'
+                    : 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+            });
+        }
+
+        // Main UI refresh function
+        function updateAll() {
+            const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 0);
+            const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 0);
+            const units = Math.max(0, parseFloat(document.getElementById('unitsInput').value) || 0);
+            const rates = getRates();
+
+            const res = calculateScenario(flatSize, load, units, rates);
+            const isPositive = res.netEffectiveBenefit >= 0;
+
+            // Update configuration pill
+            document.getElementById('configPill').textContent = `${flatSize.toLocaleString('en-IN')} sq.ft • ${load} kW • ${units.toLocaleString('en-IN')} Units`;
+
+            // Update Verdict Card styling and text
+            const verdictCard = document.getElementById('verdictCard');
+            const verdictBadge = document.getElementById('verdictBadge');
+            const monthlyNetValue = document.getElementById('monthlyNetValue');
+            const mobileStickyLabel = document.getElementById('mobileStickyLabel');
+            const mobileStickyValue = document.getElementById('mobileStickyValue');
+
+            if (isPositive) {
+                verdictCard.className = 'rounded-xl p-3 sm:p-3.5 border transition-colors bg-emerald-50/90 border-emerald-200 space-y-2.5';
+                verdictBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wide';
+                verdictBadge.textContent = 'NET MONTHLY SAVINGS';
+                monthlyNetValue.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-800';
+                mobileStickyLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-400';
+                mobileStickyLabel.textContent = 'Net Monthly Savings';
+                document.getElementById('tblFinalRow').className = 'bg-emerald-600 text-white font-bold';
+            } else {
+                verdictCard.className = 'rounded-xl p-3 sm:p-3.5 border transition-colors bg-rose-50/90 border-rose-200 space-y-2.5';
+                verdictBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white uppercase tracking-wide';
+                verdictBadge.textContent = 'NET EXTRA COST';
+                monthlyNetValue.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-800';
+                mobileStickyLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-rose-400';
+                mobileStickyLabel.textContent = 'Net Extra Cost';
+                document.getElementById('tblFinalRow').className = 'bg-rose-600 text-white font-bold';
+            }
+
+            monthlyNetValue.innerHTML = `${formatINR(res.netEffectiveBenefit, true)}<span class="text-xs font-medium opacity-80"> / mo</span>`;
+            mobileStickyValue.textContent = `${formatINR(res.netEffectiveBenefit, true)} / mo`;
+
+            document.getElementById('grossSavingsInline').textContent = formatINR(res.grossBenefit, true);
+            document.getElementById('capInline').textContent = formatINR(res.capCharge);
+            document.getElementById('capRateLabel').textContent = `₹${rates.capPerSqft.toFixed(2)}/sq.ft.`;
+
+            // Break-even display
+            const breakeven = findBreakevenUnits(flatSize, load, rates);
+            document.getElementById('breakevenUnitsDisplay').textContent = breakeven !== null ? `${breakeven} u` : 'N/A';
+
+            // 3-Column Bill Snapshot
+            document.getElementById('snapSingleTotal').textContent = formatINR(res.spTotalCost);
+            document.getElementById('snapMpMeterTotal').textContent = formatINR(res.mpTotalCost);
+            document.getElementById('snapMpWithCapTotal').textContent = formatINR(res.mpTotalCost + res.capCharge);
+
+            // Itemized Table - NPCL Multipoint
+            document.getElementById('tblMpLoadRule').textContent = `${load} × ₹${rates.mpLoadPerKw}`;
+            document.getElementById('tblMpLoadAmt').textContent = formatINR(res.mpLoadCharge);
+
+            document.getElementById('tblMpSlab1Rule').textContent = `${res.slab1Units} × ₹${rates.mpSlab1Rate.toFixed(2)}`;
+            document.getElementById('tblMpSlab1Amt').textContent = formatINR(res.slab1Cost);
+
+            document.getElementById('tblMpSlab2Rule').textContent = `${res.slab2Units} × ₹${rates.mpSlab2Rate.toFixed(2)}`;
+            document.getElementById('tblMpSlab2Amt').textContent = formatINR(res.slab2Cost);
+
+            document.getElementById('tblMpSlab3Rule').textContent = `${res.slab3Units} × ₹${rates.mpSlab3Rate.toFixed(2)}`;
+            document.getElementById('tblMpSlab3Amt').textContent = formatINR(res.slab3Cost);
+
+            document.getElementById('tblMpUnitSubtotal').textContent = formatINR(res.mpUnitTotal);
+            document.getElementById('tblMpBaseTotal').textContent = formatINR(res.mpBaseTotal);
+
+            document.getElementById('tblMpRebateRule').textContent = `-${rates.rebatePct}% on (A+B)`;
+            document.getElementById('tblMpRebateAmt').textContent = `-${formatINR(res.rebateAmount)}`;
+
+            document.getElementById('tblMpDutyRule').textContent = `+${rates.dutyPct}% on (A+B)`;
+            document.getElementById('tblMpDutyAmt').textContent = `+${formatINR(res.dutyAmount)}`;
+
+            document.getElementById('tblMpRegRule').textContent = `-${rates.regDiscPct}% on (A+B)`;
+            document.getElementById('tblMpRegAmt').textContent = `-${formatINR(res.regDiscAmount)}`;
+
+            document.getElementById('tblMpTotal').textContent = formatINR(res.mpTotalCost);
+
+            // Itemized Table - Single Point
+            document.getElementById('tblSpLoadRule').textContent = `${load} × ₹${rates.spLoadPerKw}`;
+            document.getElementById('tblSpLoadAmt').textContent = formatINR(res.spLoadCharge);
+
+            document.getElementById('tblSpUnitRule').textContent = `${units} × ₹${rates.spUnitRate.toFixed(2)}`;
+            document.getElementById('tblSpUnitAmt').textContent = formatINR(res.spUnitCost);
+
+            document.getElementById('tblSpTotal').textContent = formatINR(res.spTotalCost);
+
+            // Final Comparison & CAP
+            document.getElementById('tblGrossBenefit').textContent = formatINR(res.grossBenefit, true);
+            document.getElementById('tblCapRule').textContent = `${flatSize} × ₹${rates.capPerSqft.toFixed(2)}`;
+            document.getElementById('tblCapAmt').textContent = `-${formatINR(res.capCharge)}`;
+            document.getElementById('tblFinalBenefit').textContent = formatINR(res.netEffectiveBenefit, true);
+
+            updatePresetStyles(flatSize, load);
+        }
+
+        // Two-way binding between number input and range slider
+        function bindSliderAndInput(inputId, sliderId) {
+            const inputEl = document.getElementById(inputId);
+            const sliderEl = document.getElementById(sliderId);
+
+            sliderEl.addEventListener('input', () => {
+                inputEl.value = sliderEl.value;
+                updateAll();
+            });
+
+            inputEl.addEventListener('input', () => {
+                const val = parseFloat(inputEl.value);
+                if (!isNaN(val)) {
+                    const min = parseFloat(sliderEl.min);
+                    const max = parseFloat(sliderEl.max);
+                    sliderEl.value = Math.min(Math.max(val, min), max);
+                }
+                updateAll();
+            });
+        }
+
+        // Show subtle toast notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMsg').textContent = message;
+            toast.classList.remove('hidden');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2600);
+        }
+
+        // Apply URL parameters and lock tariff rates if opened via a shared resident link
+        function applyUrlParamsAndLockState() {
+            const params = new URLSearchParams(window.location.search);
+            const rateFieldMap = {
+                mpLoad: 'rateMpLoad',
+                s1: 'rateMpSlab1',
+                s2: 'rateMpSlab2',
+                s3: 'rateMpSlab3',
+                reb: 'rateRebatePct',
+                duty: 'rateDutyPct',
+                reg: 'rateRegDiscPct',
+                spLoad: 'rateSpLoad',
+                spUnit: 'rateSpUnit',
+                cap: 'rateCapSqft'
+            };
+
+            // Load any custom rate parameters passed in the shared URL
+            Object.entries(rateFieldMap).forEach(([paramKey, elementId]) => {
+                if (params.has(paramKey)) {
+                    const parsed = parseFloat(params.get(paramKey));
+                    if (!isNaN(parsed)) {
+                        document.getElementById(elementId).value = parsed;
+                    }
+                }
+            });
+
+            // Load optional starting apartment values if provided in URL
+            if (params.has('size')) {
+                const size = parseFloat(params.get('size'));
+                if (!isNaN(size)) {
+                    document.getElementById('flatSizeInput').value = size;
+                    document.getElementById('flatSizeSlider').value = Math.min(Math.max(size, 500), 3000);
+                }
+            }
+            if (params.has('load')) {
+                const load = parseFloat(params.get('load'));
+                if (!isNaN(load)) {
+                    document.getElementById('loadInput').value = load;
+                    document.getElementById('loadSlider').value = Math.min(Math.max(load, 1), 15);
+                }
+            }
+            if (params.has('units')) {
+                const units = parseFloat(params.get('units'));
+                if (!isNaN(units)) {
+                    document.getElementById('unitsInput').value = units;
+                    document.getElementById('unitsSlider').value = Math.min(Math.max(units, 0), 1200);
+                }
+            }
+
+            // Lock rates if ?lock=1 is present in URL
+            const isLocked = params.get('lock') === '1';
+            if (isLocked) {
+                document.querySelectorAll('.rate-input').forEach(inp => {
+                    inp.disabled = true;
+                    inp.readOnly = true;
+                    inp.classList.remove('bg-white', 'text-slate-900');
+                    inp.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+                });
+                document.getElementById('resetRatesBtn').classList.add('hidden');
+                document.getElementById('ratesLockedBadge').classList.remove('hidden');
+                document.getElementById('ratesDrawerTitle').textContent = 'Verified Society Tariff Rates (Read-Only)';
+                document.getElementById('ratesDrawerSubtitle').textContent = 'Tariff parameters are locked for this shared link. Adjust your apartment details below.';
+                document.getElementById('ratesBtnDesktopText').textContent = 'View Tariff Rates';
+                document.getElementById('ratesBtnMobileText').textContent = 'View Rates';
+            }
+        }
+
+        // Build a shareable resident URL with ?lock=1 and current tariff rates encoded
+        function generateLockedShareUrl() {
+            const rates = getRates();
+            const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 935);
+            const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 3);
+            const units = Math.max(0, parseFloat(document.getElementById('unitsInput').value) || 300);
+
+            const url = new URL(window.location.href.split('?')[0]);
+            url.searchParams.set('lock', '1');
+            url.searchParams.set('mpLoad', rates.mpLoadPerKw);
+            url.searchParams.set('s1', rates.mpSlab1Rate);
+            url.searchParams.set('s2', rates.mpSlab2Rate);
+            url.searchParams.set('s3', rates.mpSlab3Rate);
+            url.searchParams.set('reb', rates.rebatePct);
+            url.searchParams.set('duty', rates.dutyPct);
+            url.searchParams.set('reg', rates.regDiscPct);
+            url.searchParams.set('spLoad', rates.spLoadPerKw);
+            url.searchParams.set('spUnit', rates.spUnitRate);
+            url.searchParams.set('cap', rates.capPerSqft);
+            url.searchParams.set('size', flatSize);
+            url.searchParams.set('load', load);
+            url.searchParams.set('units', units);
+            return url.toString();
+        }
+
+        // Helper to copy text cleanly in sandboxed/iframe or standard browsers
+        function copyTextToClipboard(text, successMessage) {
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage);
+            } catch (err) {
+                showToast('Unable to copy to clipboard');
+            }
+            document.body.removeChild(tempArea);
+        }
+
+        // Initialize event listeners on load
+        window.addEventListener('DOMContentLoaded', () => {
+            applyUrlParamsAndLockState();
+
+            bindSliderAndInput('flatSizeInput', 'flatSizeSlider');
+            bindSliderAndInput('loadInput', 'loadSlider');
+            bindSliderAndInput('unitsInput', 'unitsSlider');
+
+            // Flat size presets
+            document.querySelectorAll('.size-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const size = btn.dataset.size;
+                    document.getElementById('flatSizeInput').value = size;
+                    document.getElementById('flatSizeSlider').value = size;
+                    updateAll();
+                });
+            });
+
+            // Load presets
+            document.querySelectorAll('.load-preset').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const load = btn.dataset.load;
+                    document.getElementById('loadInput').value = load;
+                    document.getElementById('loadSlider').value = load;
+                    updateAll();
+                });
+            });
+
+            // Toggle tariff rates drawer
+            document.getElementById('toggleRatesBtn').addEventListener('click', () => {
+                document.getElementById('ratesDrawer').classList.toggle('hidden');
+            });
+
+            // Recalculate whenever any rate changes
+            document.querySelectorAll('.rate-input').forEach(inp => {
+                inp.addEventListener('input', updateAll);
+            });
+
+            // Restore default rates
+            document.getElementById('resetRatesBtn').addEventListener('click', () => {
+                if (new URLSearchParams(window.location.search).get('lock') === '1') return;
+                document.getElementById('rateMpLoad').value = DEFAULT_RATES.mpLoadPerKw;
+                document.getElementById('rateMpSlab1').value = DEFAULT_RATES.mpSlab1Rate;
+                document.getElementById('rateMpSlab2').value = DEFAULT_RATES.mpSlab2Rate;
+                document.getElementById('rateMpSlab3').value = DEFAULT_RATES.mpSlab3Rate;
+                document.getElementById('rateRebatePct').value = DEFAULT_RATES.rebatePct;
+                document.getElementById('rateDutyPct').value = DEFAULT_RATES.dutyPct;
+                document.getElementById('rateRegDiscPct').value = DEFAULT_RATES.regDiscPct;
+                document.getElementById('rateSpLoad').value = DEFAULT_RATES.spLoadPerKw;
+                document.getElementById('rateSpUnit').value = DEFAULT_RATES.spUnitRate;
+                document.getElementById('rateCapSqft').value = DEFAULT_RATES.capPerSqft;
+                updateAll();
+                showToast('Default NPCL & Single-Point rates restored');
+            });
+
+            // Reset apartment inputs
+            document.getElementById('resetInputsBtn').addEventListener('click', () => {
+                document.getElementById('flatSizeInput').value = 935;
+                document.getElementById('flatSizeSlider').value = 935;
+                document.getElementById('loadInput').value = 3;
+                document.getElementById('loadSlider').value = 3;
+                document.getElementById('unitsInput').value = 300;
+                document.getElementById('unitsSlider').value = 300;
+                updateAll();
+            });
+
+            // Mobile scroll back to inputs button
+            document.getElementById('scrollToInputsBtn').addEventListener('click', () => {
+                document.getElementById('inputsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            // Share locked link button
+            document.getElementById('shareLinkBtn').addEventListener('click', () => {
+                const lockedUrl = generateLockedShareUrl();
+                copyTextToClipboard(lockedUrl, 'Shareable link copied (tariff rates locked)!');
+            });
+
+            // Copy summary to clipboard using textarea fallback for iframe compatibility
+            document.getElementById('copySummaryBtn').addEventListener('click', () => {
+                const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 0);
+                const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 0);
+                const units = Math.max(0, parseFloat(document.getElementById('unitsInput').value) || 0);
+                const rates = getRates();
+                const res = calculateScenario(flatSize, load, units, rates);
+
+                const summaryText = [
+                    `Single-Point vs NPCL Multipoint Electricity Comparison`,
+                    `Apartment: ${flatSize} sq.ft | Load: ${load} kW | Consumption: ${units} Units/month`,
+                    `--------------------------------------------------`,
+                    `Existing Single-Point Bill (B): ${formatINR(res.spTotalCost)}`,
+                    `New NPCL Multipoint Bill (A):   ${formatINR(res.mpTotalCost)}`,
+                    `Meter Benefit (B - A):          ${formatINR(res.grossBenefit, true)}`,
+                    `Less CAP (@ ₹${rates.capPerSqft.toFixed(2)}/sq.ft):      -${formatINR(res.capCharge)}`,
+                    `--------------------------------------------------`,
+                    `Net Effective Monthly Benefit:  ${formatINR(res.netEffectiveBenefit, true)} / month`
+                ].join('\n');
+
+                copyTextToClipboard(summaryText, 'Monthly comparison summary copied!');
+            });
+
+            // Run initial calculation
+            updateAll();
+        });
+    </script>
+</body>
+</html>
