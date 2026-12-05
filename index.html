@@ -123,7 +123,7 @@
                 <!-- NPCL Multipoint Rates -->
                 <div class="bg-emerald-50/60 border border-emerald-200 rounded-xl p-3 space-y-2.5">
                     <div class="font-bold text-emerald-900 uppercase tracking-wider text-[11px]">NPCL Multipoint Tariff</div>
-                    <div class="grid grid-cols-2 gap-2">
+                    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         <div>
                             <label class="block text-slate-600 mb-1">Load (₹/kW)</label>
                             <input id="rateMpLoad" type="number" step="0.01" value="110" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
@@ -137,8 +137,12 @@
                             <input id="rateMpSlab2" type="number" step="0.01" value="6" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
                         </div>
                         <div>
-                            <label class="block text-slate-600 mb-1">300+ u (₹)</label>
+                            <label class="block text-slate-600 mb-1">301–500 u (₹)</label>
                             <input id="rateMpSlab3" type="number" step="0.01" value="6.5" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
+                        </div>
+                        <div>
+                            <label class="block text-slate-600 mb-1">501+ u (₹)</label>
+                            <input id="rateMpSlab4" type="number" step="0.01" value="7" class="rate-input w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white font-semibold text-slate-900">
                         </div>
                     </div>
                 </div>
@@ -327,7 +331,7 @@
 
                             <!-- NPCL Multipoint Group -->
                             <tr class="bg-emerald-50/40">
-                                <td rowspan="9" class="hidden sm:table-cell py-2.5 px-4 align-top font-bold text-emerald-900 bg-emerald-100/60 border-r border-emerald-200/70">
+                                <td rowspan="10" class="hidden sm:table-cell py-2.5 px-4 align-top font-bold text-emerald-900 bg-emerald-100/60 border-r border-emerald-200/70">
                                     <div class="sticky top-20">
                                         <span class="inline-block px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] uppercase tracking-wider mb-1">New</span>
                                         <div class="text-xs leading-snug">NPCL Multipoint Connection</div>
@@ -348,13 +352,18 @@
                                 <td id="tblMpSlab2Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹900.00</td>
                             </tr>
                             <tr class="bg-emerald-50/20">
-                                <td class="py-2 px-3 sm:px-4 text-slate-700">B3. Slab 3 (300+ Units)</td>
+                                <td class="py-2 px-3 sm:px-4 text-slate-700">B3. Slab 3 (301–500 Units)</td>
                                 <td id="tblMpSlab3Rule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">0 × ₹6.50</td>
                                 <td id="tblMpSlab3Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹0.00</td>
                             </tr>
+                            <tr class="bg-emerald-50/20">
+                                <td class="py-2 px-3 sm:px-4 text-slate-700">B4. Slab 4 (501+ Units)</td>
+                                <td id="tblMpSlab4Rule" class="py-2 px-2 sm:px-3 text-right text-slate-500 font-mono text-[11px]">0 × ₹7.00</td>
+                                <td id="tblMpSlab4Amt" class="py-2 px-3 sm:px-4 text-right font-medium text-slate-800">₹0.00</td>
+                            </tr>
                             <tr class="bg-emerald-50/50 font-semibold">
                                 <td class="py-2 px-3 sm:px-4 text-slate-800">B. Total Unit Charges (Slabs)</td>
-                                <td class="py-2 px-2 sm:px-3 text-right text-slate-400 text-[11px]">Sum B1..B3</td>
+                                <td class="py-2 px-2 sm:px-3 text-right text-slate-400 text-[11px]">Sum B1..B4</td>
                                 <td id="tblMpUnitSubtotal" class="py-2 px-3 sm:px-4 text-right text-slate-900">₹1,725.00</td>
                             </tr>
                             <tr class="bg-emerald-50/50 font-semibold">
@@ -468,6 +477,7 @@
             mpSlab1Rate: 5.5,
             mpSlab2Rate: 6.0,
             mpSlab3Rate: 6.5,
+            mpSlab4Rate: 7.0,
             rebatePct: 2,
             dutyPct: 5,
             regDiscPct: 10,
@@ -476,15 +486,16 @@
             capPerSqft: 0.30
         };
 
-        // Format number as Indian Rupees
-        function formatINR(num, showPlus = false) {
-            const absVal = Math.abs(num).toLocaleString('en-IN', {
+        // Format currency in Indian Rupees
+        function formatINR(val, showPlus = false) {
+            const absVal = Math.abs(val);
+            const formatted = absVal.toLocaleString('en-IN', {
                 minimumFractionDigits: 2,
                 maximumFractionDigits: 2
             });
-            if (num < -0.004) return `-₹${absVal}`;
-            if (showPlus && num > 0.004) return `+₹${absVal}`;
-            return `₹${absVal}`;
+            if (val < -0.004) return `-₹${formatted}`;
+            if (showPlus && val > 0.004) return `+₹${formatted}`;
+            return `₹${formatted}`;
         }
 
         // Read current tariff parameters from drawer inputs
@@ -494,6 +505,7 @@
                 mpSlab1Rate: parseFloat(document.getElementById('rateMpSlab1').value) || 0,
                 mpSlab2Rate: parseFloat(document.getElementById('rateMpSlab2').value) || 0,
                 mpSlab3Rate: parseFloat(document.getElementById('rateMpSlab3').value) || 0,
+                mpSlab4Rate: parseFloat(document.getElementById('rateMpSlab4').value) || 0,
                 rebatePct: parseFloat(document.getElementById('rateRebatePct').value) || 0,
                 dutyPct: parseFloat(document.getElementById('rateDutyPct').value) || 0,
                 regDiscPct: parseFloat(document.getElementById('rateRegDiscPct').value) || 0,
@@ -510,13 +522,15 @@
 
             const slab1Units = Math.min(units, 150);
             const slab2Units = Math.max(0, Math.min(units - 150, 150));
-            const slab3Units = Math.max(0, units - 300);
+            const slab3Units = Math.max(0, Math.min(units - 300, 200));
+            const slab4Units = Math.max(0, units - 500);
 
             const slab1Cost = slab1Units * rates.mpSlab1Rate;
             const slab2Cost = slab2Units * rates.mpSlab2Rate;
             const slab3Cost = slab3Units * rates.mpSlab3Rate;
+            const slab4Cost = slab4Units * rates.mpSlab4Rate;
 
-            const mpUnitTotal = slab1Cost + slab2Cost + slab3Cost;
+            const mpUnitTotal = slab1Cost + slab2Cost + slab3Cost + slab4Cost;
             const mpBaseTotal = mpLoadCharge + mpUnitTotal; // Total of A + B
 
             const rebateAmount = mpBaseTotal * (rates.rebatePct / 100);
@@ -542,9 +556,11 @@
                 slab1Units,
                 slab2Units,
                 slab3Units,
+                slab4Units,
                 slab1Cost,
                 slab2Cost,
                 slab3Cost,
+                slab4Cost,
                 mpUnitTotal,
                 mpBaseTotal,
                 rebateAmount,
@@ -560,37 +576,39 @@
             };
         }
 
-        // Find exact monthly break-even units where Net Effective Benefit >= 0
-        function findBreakevenUnits(flatSize, load, rates) {
-            if (calculateScenario(flatSize, load, 0, rates).netEffectiveBenefit >= 0) {
-                return 0;
-            }
-            for (let u = 1; u <= 5000; u++) {
-                if (calculateScenario(flatSize, load, u, rates).netEffectiveBenefit >= 0) {
+        // Find exact monthly break-even units where net benefit >= 0
+        function findBreakEvenUnits(flatSize, load, rates) {
+            for (let u = 0; u <= 5000; u++) {
+                const res = calculateScenario(flatSize, load, u, rates);
+                if (res.netEffectiveBenefit >= 0) {
                     return u;
                 }
             }
             return null;
         }
 
-        // Highlight active preset buttons
-        function updatePresetStyles(flatSize, load) {
+        // Highlight active preset buttons matching current values
+        function syncPresetButtons(flatSize, load) {
             document.querySelectorAll('.size-preset').forEach(btn => {
-                const isMatch = Number(btn.dataset.size) === flatSize;
-                btn.className = isMatch
-                    ? 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center'
-                    : 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+                const val = parseFloat(btn.dataset.size);
+                if (val === flatSize) {
+                    btn.className = 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center';
+                } else {
+                    btn.className = 'size-preset py-1.5 px-2 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+                }
             });
 
             document.querySelectorAll('.load-preset').forEach(btn => {
-                const isMatch = Number(btn.dataset.load) === load;
-                btn.className = isMatch
-                    ? 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center'
-                    : 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+                const val = parseFloat(btn.dataset.load);
+                if (val === load) {
+                    btn.className = 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-900 bg-slate-900 text-white transition text-center';
+                } else {
+                    btn.className = 'load-preset py-1.5 rounded-lg text-[11px] font-medium border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 transition text-center';
+                }
             });
         }
 
-        // Main UI refresh function
+        // Update all UI elements from current inputs & rates
         function updateAll() {
             const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 0);
             const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 0);
@@ -600,13 +618,14 @@
             const res = calculateScenario(flatSize, load, units, rates);
             const isPositive = res.netEffectiveBenefit >= 0;
 
-            // Update configuration pill
-            document.getElementById('configPill').textContent = `${flatSize.toLocaleString('en-IN')} sq.ft • ${load} kW • ${units.toLocaleString('en-IN')} Units`;
+            // Update Config Pill
+            document.getElementById('configPill').textContent = `${flatSize.toLocaleString('en-IN')} sq.ft • ${load} kW • ${units} Units`;
 
-            // Update Verdict Card styling and text
+            // Update Hero Verdict Card
             const verdictCard = document.getElementById('verdictCard');
             const verdictBadge = document.getElementById('verdictBadge');
             const monthlyNetValue = document.getElementById('monthlyNetValue');
+            const tblFinalRow = document.getElementById('tblFinalRow');
             const mobileStickyLabel = document.getElementById('mobileStickyLabel');
             const mobileStickyValue = document.getElementById('mobileStickyValue');
 
@@ -615,36 +634,37 @@
                 verdictBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-600 text-white uppercase tracking-wide';
                 verdictBadge.textContent = 'NET MONTHLY SAVINGS';
                 monthlyNetValue.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-emerald-800';
+                tblFinalRow.className = 'bg-emerald-600 text-white font-bold';
                 mobileStickyLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-emerald-400';
                 mobileStickyLabel.textContent = 'Net Monthly Savings';
-                document.getElementById('tblFinalRow').className = 'bg-emerald-600 text-white font-bold';
             } else {
                 verdictCard.className = 'rounded-xl p-3 sm:p-3.5 border transition-colors bg-rose-50/90 border-rose-200 space-y-2.5';
                 verdictBadge.className = 'inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-600 text-white uppercase tracking-wide';
                 verdictBadge.textContent = 'NET EXTRA COST';
                 monthlyNetValue.className = 'text-2xl sm:text-3xl font-extrabold tracking-tight text-rose-800';
+                tblFinalRow.className = 'bg-rose-600 text-white font-bold';
                 mobileStickyLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-rose-400';
                 mobileStickyLabel.textContent = 'Net Extra Cost';
-                document.getElementById('tblFinalRow').className = 'bg-rose-600 text-white font-bold';
             }
 
-            monthlyNetValue.innerHTML = `${formatINR(res.netEffectiveBenefit, true)}<span class="text-xs font-medium opacity-80"> / mo</span>`;
-            mobileStickyValue.textContent = `${formatINR(res.netEffectiveBenefit, true)} / mo`;
+            const formattedNet = `${formatINR(res.netEffectiveBenefit, true)} / mo`;
+            monthlyNetValue.innerHTML = `${formatINR(res.netEffectiveBenefit, true)}<span class="text-xs font-medium opacity-75"> / mo</span>`;
+            mobileStickyValue.textContent = formattedNet;
 
-            document.getElementById('grossSavingsInline').textContent = formatINR(res.grossBenefit, true);
+            document.getElementById('grossSavingsInline').textContent = formatINR(res.grossBenefit);
             document.getElementById('capInline').textContent = formatINR(res.capCharge);
             document.getElementById('capRateLabel').textContent = `₹${rates.capPerSqft.toFixed(2)}/sq.ft.`;
 
-            // Break-even display
-            const breakeven = findBreakevenUnits(flatSize, load, rates);
-            document.getElementById('breakevenUnitsDisplay').textContent = breakeven !== null ? `${breakeven} u` : 'N/A';
+            // Break-even units
+            const beUnits = findBreakEvenUnits(flatSize, load, rates);
+            document.getElementById('breakevenUnitsDisplay').textContent = beUnits !== null ? `${beUnits} u` : 'N/A';
 
             // 3-Column Bill Snapshot
             document.getElementById('snapSingleTotal').textContent = formatINR(res.spTotalCost);
             document.getElementById('snapMpMeterTotal').textContent = formatINR(res.mpTotalCost);
             document.getElementById('snapMpWithCapTotal').textContent = formatINR(res.mpTotalCost + res.capCharge);
 
-            // Itemized Table - NPCL Multipoint
+            // Itemized Table Rows — NPCL Multipoint
             document.getElementById('tblMpLoadRule').textContent = `${load} × ₹${rates.mpLoadPerKw}`;
             document.getElementById('tblMpLoadAmt').textContent = formatINR(res.mpLoadCharge);
 
@@ -656,6 +676,9 @@
 
             document.getElementById('tblMpSlab3Rule').textContent = `${res.slab3Units} × ₹${rates.mpSlab3Rate.toFixed(2)}`;
             document.getElementById('tblMpSlab3Amt').textContent = formatINR(res.slab3Cost);
+
+            document.getElementById('tblMpSlab4Rule').textContent = `${res.slab4Units} × ₹${rates.mpSlab4Rate.toFixed(2)}`;
+            document.getElementById('tblMpSlab4Amt').textContent = formatINR(res.slab4Cost);
 
             document.getElementById('tblMpUnitSubtotal').textContent = formatINR(res.mpUnitTotal);
             document.getElementById('tblMpBaseTotal').textContent = formatINR(res.mpBaseTotal);
@@ -671,7 +694,7 @@
 
             document.getElementById('tblMpTotal').textContent = formatINR(res.mpTotalCost);
 
-            // Itemized Table - Single Point
+            // Itemized Table Rows — Single-Point
             document.getElementById('tblSpLoadRule').textContent = `${load} × ₹${rates.spLoadPerKw}`;
             document.getElementById('tblSpLoadAmt').textContent = formatINR(res.spLoadCharge);
 
@@ -680,45 +703,70 @@
 
             document.getElementById('tblSpTotal').textContent = formatINR(res.spTotalCost);
 
-            // Final Comparison & CAP
-            document.getElementById('tblGrossBenefit').textContent = formatINR(res.grossBenefit, true);
+            // Comparison & CAP Rows
+            document.getElementById('tblGrossBenefit').textContent = formatINR(res.grossBenefit);
             document.getElementById('tblCapRule').textContent = `${flatSize} × ₹${rates.capPerSqft.toFixed(2)}`;
             document.getElementById('tblCapAmt').textContent = `-${formatINR(res.capCharge)}`;
             document.getElementById('tblFinalBenefit').textContent = formatINR(res.netEffectiveBenefit, true);
 
-            updatePresetStyles(flatSize, load);
+            syncPresetButtons(flatSize, load);
         }
 
-        // Two-way binding between number input and range slider
-        function bindSliderAndInput(inputId, sliderId) {
-            const inputEl = document.getElementById(inputId);
-            const sliderEl = document.getElementById(sliderId);
+        // Two-way binding helper for slider + number input
+        function bindSliderAndInput(sliderId, inputId) {
+            const slider = document.getElementById(sliderId);
+            const input = document.getElementById(inputId);
 
-            sliderEl.addEventListener('input', () => {
-                inputEl.value = sliderEl.value;
+            slider.addEventListener('input', () => {
+                input.value = slider.value;
+                updateAll();
+            });
+            slider.addEventListener('change', () => {
+                input.value = slider.value;
                 updateAll();
             });
 
-            inputEl.addEventListener('input', () => {
-                const val = parseFloat(inputEl.value);
+            input.addEventListener('input', () => {
+                const val = parseFloat(input.value);
                 if (!isNaN(val)) {
-                    const min = parseFloat(sliderEl.min);
-                    const max = parseFloat(sliderEl.max);
-                    sliderEl.value = Math.min(Math.max(val, min), max);
+                    const min = parseFloat(slider.min);
+                    const max = parseFloat(slider.max);
+                    slider.value = Math.min(max, Math.max(min, val));
                 }
                 updateAll();
             });
+            input.addEventListener('change', () => {
+                updateAll();
+            });
         }
 
-        // Show subtle toast notification
-        function showToast(message) {
+        // Show temporary toast message
+        function showToast(msg) {
             const toast = document.getElementById('toast');
-            document.getElementById('toastMsg').textContent = message;
+            document.getElementById('toastMsg').textContent = msg;
             toast.classList.remove('hidden');
             clearTimeout(window._toastTimer);
             window._toastTimer = setTimeout(() => {
                 toast.classList.add('hidden');
-            }, 2600);
+            }, 3000);
+        }
+
+        // Copy text to clipboard safely inside iFrames or browsers
+        function copyToClipboard(text, successMessage) {
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(successMessage);
+            } catch (err) {
+                showToast('Unable to copy automatically.');
+            }
+            document.body.removeChild(textarea);
         }
 
         // Apply URL parameters and lock tariff rates if opened via a shared resident link
@@ -729,6 +777,7 @@
                 s1: 'rateMpSlab1',
                 s2: 'rateMpSlab2',
                 s3: 'rateMpSlab3',
+                s4: 'rateMpSlab4',
                 reb: 'rateRebatePct',
                 duty: 'rateDutyPct',
                 reg: 'rateRegDiscPct',
@@ -737,108 +786,40 @@
                 cap: 'rateCapSqft'
             };
 
-            // Load any custom rate parameters passed in the shared URL
-            Object.entries(rateFieldMap).forEach(([paramKey, elementId]) => {
+            Object.entries(rateFieldMap).forEach(([paramKey, inputId]) => {
                 if (params.has(paramKey)) {
                     const parsed = parseFloat(params.get(paramKey));
                     if (!isNaN(parsed)) {
-                        document.getElementById(elementId).value = parsed;
+                        document.getElementById(inputId).value = parsed;
                     }
                 }
             });
 
-            // Load optional starting apartment values if provided in URL
-            if (params.has('size')) {
-                const size = parseFloat(params.get('size'));
-                if (!isNaN(size)) {
-                    document.getElementById('flatSizeInput').value = size;
-                    document.getElementById('flatSizeSlider').value = Math.min(Math.max(size, 500), 3000);
-                }
-            }
-            if (params.has('load')) {
-                const load = parseFloat(params.get('load'));
-                if (!isNaN(load)) {
-                    document.getElementById('loadInput').value = load;
-                    document.getElementById('loadSlider').value = Math.min(Math.max(load, 1), 15);
-                }
-            }
-            if (params.has('units')) {
-                const units = parseFloat(params.get('units'));
-                if (!isNaN(units)) {
-                    document.getElementById('unitsInput').value = units;
-                    document.getElementById('unitsSlider').value = Math.min(Math.max(units, 0), 1200);
-                }
-            }
-
-            // Lock rates if ?lock=1 is present in URL
-            const isLocked = params.get('lock') === '1';
-            if (isLocked) {
+            if (params.get('lock') === '1') {
                 document.querySelectorAll('.rate-input').forEach(inp => {
-                    inp.disabled = true;
                     inp.readOnly = true;
-                    inp.classList.remove('bg-white', 'text-slate-900');
+                    inp.disabled = true;
                     inp.classList.add('bg-slate-100', 'text-slate-500', 'cursor-not-allowed');
+                    inp.classList.remove('bg-white', 'text-slate-900');
                 });
                 document.getElementById('resetRatesBtn').classList.add('hidden');
                 document.getElementById('ratesLockedBadge').classList.remove('hidden');
-                document.getElementById('ratesDrawerTitle').textContent = 'Verified Society Tariff Rates (Read-Only)';
-                document.getElementById('ratesDrawerSubtitle').textContent = 'Tariff parameters are locked for this shared link. Adjust your apartment details below.';
+                document.getElementById('ratesDrawerTitle').textContent = 'Approved Society Tariff Rates';
+                document.getElementById('ratesDrawerSubtitle').textContent = 'Rates are locked in view-only mode. Adjust your apartment inputs below.';
                 document.getElementById('ratesBtnDesktopText').textContent = 'View Tariff Rates';
                 document.getElementById('ratesBtnMobileText').textContent = 'View Rates';
             }
         }
 
-        // Build a shareable resident URL with ?lock=1 and current tariff rates encoded
-        function generateLockedShareUrl() {
-            const rates = getRates();
-            const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 935);
-            const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 3);
-            const units = Math.max(0, parseFloat(document.getElementById('unitsInput').value) || 300);
-
-            const url = new URL(window.location.href.split('?')[0]);
-            url.searchParams.set('lock', '1');
-            url.searchParams.set('mpLoad', rates.mpLoadPerKw);
-            url.searchParams.set('s1', rates.mpSlab1Rate);
-            url.searchParams.set('s2', rates.mpSlab2Rate);
-            url.searchParams.set('s3', rates.mpSlab3Rate);
-            url.searchParams.set('reb', rates.rebatePct);
-            url.searchParams.set('duty', rates.dutyPct);
-            url.searchParams.set('reg', rates.regDiscPct);
-            url.searchParams.set('spLoad', rates.spLoadPerKw);
-            url.searchParams.set('spUnit', rates.spUnitRate);
-            url.searchParams.set('cap', rates.capPerSqft);
-            url.searchParams.set('size', flatSize);
-            url.searchParams.set('load', load);
-            url.searchParams.set('units', units);
-            return url.toString();
-        }
-
-        // Helper to copy text cleanly in sandboxed/iframe or standard browsers
-        function copyTextToClipboard(text, successMessage) {
-            const tempArea = document.createElement('textarea');
-            tempArea.value = text;
-            tempArea.style.position = 'fixed';
-            tempArea.style.opacity = '0';
-            document.body.appendChild(tempArea);
-            tempArea.select();
-            try {
-                document.execCommand('copy');
-                showToast(successMessage);
-            } catch (err) {
-                showToast('Unable to copy to clipboard');
-            }
-            document.body.removeChild(tempArea);
-        }
-
-        // Initialize event listeners on load
-        window.addEventListener('DOMContentLoaded', () => {
+        // Initialize all listeners on DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
             applyUrlParamsAndLockState();
 
-            bindSliderAndInput('flatSizeInput', 'flatSizeSlider');
-            bindSliderAndInput('loadInput', 'loadSlider');
-            bindSliderAndInput('unitsInput', 'unitsSlider');
+            bindSliderAndInput('flatSizeSlider', 'flatSizeInput');
+            bindSliderAndInput('loadSlider', 'loadInput');
+            bindSliderAndInput('unitsSlider', 'unitsInput');
 
-            // Flat size presets
+            // Flat Size Preset Buttons
             document.querySelectorAll('.size-preset').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const size = btn.dataset.size;
@@ -848,7 +829,7 @@
                 });
             });
 
-            // Load presets
+            // Load Preset Buttons
             document.querySelectorAll('.load-preset').forEach(btn => {
                 btn.addEventListener('click', () => {
                     const load = btn.dataset.load;
@@ -858,23 +839,24 @@
                 });
             });
 
-            // Toggle tariff rates drawer
+            // Rate Inputs Live Recalculation
+            document.querySelectorAll('.rate-input').forEach(inp => {
+                inp.addEventListener('input', updateAll);
+                inp.addEventListener('change', updateAll);
+            });
+
+            // Toggle Tariff Drawer
             document.getElementById('toggleRatesBtn').addEventListener('click', () => {
                 document.getElementById('ratesDrawer').classList.toggle('hidden');
             });
 
-            // Recalculate whenever any rate changes
-            document.querySelectorAll('.rate-input').forEach(inp => {
-                inp.addEventListener('input', updateAll);
-            });
-
-            // Restore default rates
+            // Reset Rates
             document.getElementById('resetRatesBtn').addEventListener('click', () => {
-                if (new URLSearchParams(window.location.search).get('lock') === '1') return;
                 document.getElementById('rateMpLoad').value = DEFAULT_RATES.mpLoadPerKw;
                 document.getElementById('rateMpSlab1').value = DEFAULT_RATES.mpSlab1Rate;
                 document.getElementById('rateMpSlab2').value = DEFAULT_RATES.mpSlab2Rate;
                 document.getElementById('rateMpSlab3').value = DEFAULT_RATES.mpSlab3Rate;
+                document.getElementById('rateMpSlab4').value = DEFAULT_RATES.mpSlab4Rate;
                 document.getElementById('rateRebatePct').value = DEFAULT_RATES.rebatePct;
                 document.getElementById('rateDutyPct').value = DEFAULT_RATES.dutyPct;
                 document.getElementById('rateRegDiscPct').value = DEFAULT_RATES.regDiscPct;
@@ -882,10 +864,10 @@
                 document.getElementById('rateSpUnit').value = DEFAULT_RATES.spUnitRate;
                 document.getElementById('rateCapSqft').value = DEFAULT_RATES.capPerSqft;
                 updateAll();
-                showToast('Default NPCL & Single-Point rates restored');
+                showToast('Tariff rates restored to defaults.');
             });
 
-            // Reset apartment inputs
+            // Reset Apartment Inputs
             document.getElementById('resetInputsBtn').addEventListener('click', () => {
                 document.getElementById('flatSizeInput').value = 935;
                 document.getElementById('flatSizeSlider').value = 935;
@@ -894,43 +876,58 @@
                 document.getElementById('unitsInput').value = 300;
                 document.getElementById('unitsSlider').value = 300;
                 updateAll();
+                showToast('Apartment inputs reset.');
             });
 
-            // Mobile scroll back to inputs button
-            document.getElementById('scrollToInputsBtn').addEventListener('click', () => {
-                document.getElementById('inputsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
-            });
-
-            // Share locked link button
+            // Share Locked Link Button
             document.getElementById('shareLinkBtn').addEventListener('click', () => {
-                const lockedUrl = generateLockedShareUrl();
-                copyTextToClipboard(lockedUrl, 'Shareable link copied (tariff rates locked)!');
+                const rates = getRates();
+                const url = new URL(window.location.href.split('?')[0]);
+                url.searchParams.set('lock', '1');
+                url.searchParams.set('mpLoad', rates.mpLoadPerKw);
+                url.searchParams.set('s1', rates.mpSlab1Rate);
+                url.searchParams.set('s2', rates.mpSlab2Rate);
+                url.searchParams.set('s3', rates.mpSlab3Rate);
+                url.searchParams.set('s4', rates.mpSlab4Rate);
+                url.searchParams.set('reb', rates.rebatePct);
+                url.searchParams.set('duty', rates.dutyPct);
+                url.searchParams.set('reg', rates.regDiscPct);
+                url.searchParams.set('spLoad', rates.spLoadPerKw);
+                url.searchParams.set('spUnit', rates.spUnitRate);
+                url.searchParams.set('cap', rates.capPerSqft);
+
+                copyToClipboard(url.toString(), 'Locked resident link copied! Rates cannot be edited via this link.');
             });
 
-            // Copy summary to clipboard using textarea fallback for iframe compatibility
+            // Copy Summary Button
             document.getElementById('copySummaryBtn').addEventListener('click', () => {
-                const flatSize = Math.max(0, parseFloat(document.getElementById('flatSizeInput').value) || 0);
-                const load = Math.max(0, parseFloat(document.getElementById('loadInput').value) || 0);
-                const units = Math.max(0, parseFloat(document.getElementById('unitsInput').value) || 0);
+                const flatSize = parseFloat(document.getElementById('flatSizeInput').value) || 0;
+                const load = parseFloat(document.getElementById('loadInput').value) || 0;
+                const units = parseFloat(document.getElementById('unitsInput').value) || 0;
                 const rates = getRates();
                 const res = calculateScenario(flatSize, load, units, rates);
 
                 const summaryText = [
-                    `Single-Point vs NPCL Multipoint Electricity Comparison`,
-                    `Apartment: ${flatSize} sq.ft | Load: ${load} kW | Consumption: ${units} Units/month`,
-                    `--------------------------------------------------`,
-                    `Existing Single-Point Bill (B): ${formatINR(res.spTotalCost)}`,
-                    `New NPCL Multipoint Bill (A):   ${formatINR(res.mpTotalCost)}`,
-                    `Meter Benefit (B - A):          ${formatINR(res.grossBenefit, true)}`,
-                    `Less CAP (@ ₹${rates.capPerSqft.toFixed(2)}/sq.ft):      -${formatINR(res.capCharge)}`,
-                    `--------------------------------------------------`,
-                    `Net Effective Monthly Benefit:  ${formatINR(res.netEffectiveBenefit, true)} / month`
+                    `Single-Point vs NPCL Multipoint Calculation`,
+                    `Flat: ${flatSize} sq.ft | Load: ${load} kW | Consumption: ${units} Units/mo`,
+                    `----------------------------------------`,
+                    `Existing Single-Point Bill [B]: ${formatINR(res.spTotalCost)}`,
+                    `New NPCL Multipoint Bill [A]: ${formatINR(res.mpTotalCost)}`,
+                    `Meter Gain [B - A]: ${formatINR(res.grossBenefit)}`,
+                    `Less CAP (${flatSize} × ₹${rates.capPerSqft.toFixed(2)}): -${formatINR(res.capCharge)}`,
+                    `----------------------------------------`,
+                    `Net Effective Monthly Benefit: ${formatINR(res.netEffectiveBenefit, true)} / month`
                 ].join('\n');
 
-                copyTextToClipboard(summaryText, 'Monthly comparison summary copied!');
+                copyToClipboard(summaryText, 'Monthly calculation summary copied!');
             });
 
-            // Run initial calculation
+            // Mobile Sticky Bar Scroll to Inputs
+            document.getElementById('scrollToInputsBtn').addEventListener('click', () => {
+                document.getElementById('inputsPanel').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+            // Initial Calculation
             updateAll();
         });
     </script>
